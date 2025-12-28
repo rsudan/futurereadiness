@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concept Analyzer | World Bank Project Future-Readiness Assessment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --navy: #051C2C;
+            --blue: #2251FF;
+            --blue-light: #4A73FF;
+            --white: #FFFFFF;
+            --slate: #4A4A4A;
+            --light-gray: #FAFAFA;
+            --medium-gray: #E0E0E0;
+            --border-light: #F0F0F0; /* Added lighter border color */
+            --charcoal: #333333;
+            --success: #00875A;
+            --warning: #FF8B00;
+            --error: #DE350B;
+            --shadow-sm: 0 1px 3px rgba(5, 28, 44, 0.08);
+            --shadow-md: 0 4px 12px rgba(5, 28, 44, 0.12);
+            --shadow-lg: 0 8px 24px rgba(5, 28, 44, 0.16);
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--light-gray);
+            color: var(--charcoal);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: var(--white);
+            color: var(--charcoal);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--blue);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--white);
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 18px;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-subtitle {
+            font-size: 11px;
+            color: var(--slate);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-light);
+        }
+
+        .btn-primary:disabled {
+            background: var(--medium-gray);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--slate);
+            border: 1px solid var(--medium-gray);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light-gray);
+            border-color: var(--slate);
+            color: var(--charcoal);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--slate);
+            padding: 8px 16px;
+        }
+
+        .btn-ghost:hover {
+            background: var(--light-gray);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #00a06a;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--blue);
+            border: 1px solid var(--blue);
+        }
+
+        .btn-outline:hover {
+            background: rgba(34, 81, 255, 0.05);
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Main Layout */
+        main {
+            margin-top: 64px;
+            padding: 32px;
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 24px;
+            min-height: calc(100vh - 128px);
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light); /* Updated to use lighter border */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title svg {
+            width: 20px;
+            height: 20px;
+            color: var(--blue);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--medium-gray);
+            border-radius: 12px;
+            padding: 40px 24px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            background: var(--light-gray);
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--blue);
+            background: rgba(34, 81, 255, 0.04);
+        }
+
+        .drop-zone-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .drop-zone-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--blue);
+        }
+
+        .drop-zone-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--charcoal);
+            margin-bottom: 6px;
+        }
+
+        .drop-zone-text {
+            font-size: 13px;
+            color: var(--slate);
+            margin-bottom: 12px;
+        }
+
+        .drop-zone-formats {
+            font-size: 11px;
+            color: var(--slate);
+            background: var(--white);
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* File List */
+        .file-list {
+            margin-top: 16px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .file-item-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--blue);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .file-item-icon svg {
+            width: 18px;
+            height: 18px;
+            color: var(--white);
+        }
+
+        .file-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-item-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--charcoal);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-item-size {
+            font-size: 11px;
+            color: var(--slate);
+        }
+
+        .file-item-remove {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            color: var(--slate);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .file-item-remove:hover {
+            color: var(--error);
+        }
+
+        /* Assessment Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .mode-option {
+            flex: 1;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--slate);
+            background: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .mode-option.active {
+            background: var(--white);
+            color: var(--charcoal);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-option:hover:not(.active) {
+            color: var(--charcoal);
+        }
+
+        /* Document Preview Toggle */
+        .preview-toggle {
+            margin-top: 16px;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            cursor: pointer;
+        }
+
+        .preview-header-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--slate);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-content {
+            display: none;
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--slate);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .preview-content.active {
+            display: block;
+        }
+
+        /* Analysis Actions */
+        .analysis-actions {
+            margin-top: 20px;
+        }
+
+        .analysis-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Methodology Info */
+        .methodology-card {
+            margin-top: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+        }
+
+        .methodology-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .methodology-dimensions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .methodology-dimension {
+            font-size: 11px;
+            color: var(--slate);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .methodology-dimension-num {
+            width: 18px;
+            height: 18px;
+            background: var(--blue);
+            color: var(--white);
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Results Panel */
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 700px;
+            position: relative;
+        }
+
+        .results-placeholder {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 32px;
+            text-align: center;
+        }
+
+        .results-placeholder-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--light-gray);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .results-placeholder-icon svg {
+            width: 36px;
+            height: 36px;
+            color: var(--slate);
+        }
+
+        .results-placeholder-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--charcoal);
+            margin-bottom: 8px;
+        }
+
+        .results-placeholder-text {
+            font-size: 14px;
+            color: var(--slate);
+            max-width: 400px;
+        }
+
+        /* Results Content */
+        .results-content {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .results-content.active {
+            display: flex;
+        }
+
+        .results-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light); /* Updated to use lighter border */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .results-score {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .score-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .score-5 { background: #00875A; }
+        .score-4 { background: #36B37E; }
+        .score-3 { background: #FF8B00; }
+        .score-2 { background: #FF5630; }
+        .score-1 { background: #DE350B; }
+
+        .score-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: var(--slate);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .score-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .results-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--medium-gray);
+            padding: 0 24px;
+            overflow-x: auto;
+        }
+
+        .results-tab {
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--slate);
+            background: none;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .results-tab:hover {
+            color: var(--charcoal);
+        }
+
+        .results-tab.active {
+            color: var(--blue);
+        }
+
+        .results-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--blue);
+        }
+
+        .results-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .results-tab-content {
+            display: none;
+        }
+
+        .results-tab-content.active {
+            display: block;
+        }
+
+        /* Context Section */
+        .context-section {
+            background: var(--white);
+            color: var(--charcoal);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .context-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--slate);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .context-text {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* Overall Judgement */
+        .judgement-section {
+            margin-bottom: 24px;
+        }
+
+        .judgement-text {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--charcoal);
+            margin-bottom: 20px;
+        }
+
+        .strengths-weaknesses {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 800px) {
+            .strengths-weaknesses {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sw-card {
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .sw-card-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sw-card.strengths .sw-card-title {
+            color: var(--success);
+        }
+
+        .sw-card.weaknesses .sw-card-title {
+            color: var(--error);
+        }
+
+        .sw-item {
+            font-size: 13px;
+            color: var(--charcoal);
+            padding: 8px 0;
+            border-bottom: 1px solid var(--medium-gray);
+            line-height: 1.5;
+        }
+
+        .sw-item:last-child {
+            border-bottom: none;
+        }
+
+        .sw-item-ref {
+            font-size: 11px;
+            color: var(--slate);
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* Dimension Cards */
+        .dimension-card {
+            background: var(--white);
+            border: 1px solid var(--medium-gray);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .dimension-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .dimension-header:hover {
+            background: var(--light-gray);
+        }
+
+        .dimension-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dimension-num {
+            width: 28px;
+            height: 28px;
+            background: var(--navy);
+            color: var(--white);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dimension-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .dimension-score-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dimension-score {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        .dimension-score.score-5 { background: rgba(0, 135, 90, 0.1); color: #00875A; }
+        .dimension-score.score-4 { background: rgba(54, 179, 126, 0.1); color: #36B37E; }
+        .dimension-score.score-3 { background: rgba(255, 139, 0, 0.1); color: #FF8B00; }
+        .dimension-score.score-2 { background: rgba(255, 86, 48, 0.1); color: #FF5630; }
+        .dimension-score.score-1 { background: rgba(222, 53, 11, 0.1); color: #DE350B; }
+
+        .dimension-expand {
+            color: var(--slate);
+            transition: transform 0.2s ease;
+        }
+
+        .dimension-card.expanded .dimension-expand {
+            transform: rotate(180deg);
+        }
+
+        .dimension-body {
+            display: none;
+            padding: 0 20px 20px;
+            border-top: 1px solid var(--medium-gray);
+        }
+
+        .dimension-card.expanded .dimension-body {
+            display: block;
+        }
+
+        .dimension-narrative {
+            font-size: 13px;
+            color: var(--charcoal);
+            line-height: 1.7;
+            padding: 16px 0;
+        }
+
+        .dimension-recommendations {
+            background: rgba(34, 81, 255, 0.04);
+            border-left: 3px solid var(--blue);
+            padding: 12px 16px;
+            margin-top: 12px;
+        }
+
+        .dimension-recommendations-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--blue);
+            margin-bottom: 8px;
+        }
+
+        .dimension-recommendation-item {
+            font-size: 13px;
+            color: var(--charcoal);
+            padding: 6px 0;
+            display: flex;
+            gap: 8px;
+        }
+
+        .dimension-recommendation-item::before {
+            content: '→';
+            color: var(--blue);
+            flex-shrink: 0;
+        }
+
+        /* Synthesis Section */
+        .synthesis-section {
+            margin-bottom: 24px;
+        }
+
+        .synthesis-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Profile Table */
+        .profile-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .profile-table th {
+            text-align: left;
+            padding: 12px 16px;
+            background: var(--navy);
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .profile-table th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .profile-table th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .profile-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--medium-gray);
+            vertical-align: top;
+        }
+
+        .profile-table tr:last-child td:first-child {
+            border-radius: 0 0 0 8px;
+        }
+
+        .profile-table tr:last-child td:last-child {
+            border-radius: 0 0 8px 0;
+        }
+
+        .profile-table tr:nth-child(even) {
+            background: var(--light-gray);
+        }
+
+        /* Critical Adjustments */
+        .adjustment-item {
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .adjustment-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .adjustment-num {
+            width: 24px;
+            height: 24px;
+            background: var(--blue);
+            color: var(--white);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .adjustment-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .adjustment-location {
+            font-size: 11px;
+            color: var(--blue);
+            margin-top: 2px;
+        }
+
+        .adjustment-rationale {
+            font-size: 13px;
+            color: var(--slate);
+            padding-left: 36px;
+            line-height: 1.6;
+        }
+
+        /* Questions */
+        .question-item {
+            padding: 12px 16px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--charcoal);
+            display: flex;
+            gap: 12px;
+            line-height: 1.5;
+        }
+
+        .question-item::before {
+            content: '?';
+            width: 22px;
+            height: 22px;
+            background: var(--warning);
+            color: var(--white);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Results Footer */
+        .results-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--medium-gray);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 10;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            border-radius: 12px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--medium-gray);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 14px;
+            color: var(--charcoal);
+            text-align: center;
+        }
+
+        .loading-subtext {
+            font-size: 12px;
+            color: var(--slate);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(5, 28, 44, 0.6);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light); /* Updated to use lighter border */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--slate);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--charcoal);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--medium-gray);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--charcoal);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(34, 81, 255, 0.1);
+        }
+
+        .form-input.mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            background: var(--white);
+            cursor: pointer;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px 16px;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(34, 81, 255, 0.1);
+        }
+
+        .form-help {
+            font-size: 12px;
+            color: var(--slate);
+            margin-top: 6px;
+        }
+
+        .form-help a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        .form-help a:hover {
+            text-decoration: underline;
+        }
+
+        /* API Status */
+        .api-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .api-status.untested {
+            background: var(--light-gray);
+            color: var(--slate);
+        }
+
+        .api-status.testing {
+            background: rgba(34, 81, 255, 0.1);
+            color: var(--blue);
+        }
+
+        .api-status.valid {
+            background: rgba(0, 135, 90, 0.1);
+            color: var(--success);
+        }
+
+        .api-status.invalid {
+            background: rgba(222, 53, 11, 0.1);
+            color: var(--error);
+        }
+
+        .api-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .api-status.untested .api-status-dot { background: var(--slate); }
+        .api-status.testing .api-status-dot { background: var(--blue); animation: pulse 1s infinite; }
+        .api-status.valid .api-status-dot { background: var(--success); }
+        .api-status.invalid .api-status-dot { background: var(--error); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Input Group */
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-group .form-input {
+            flex: 1;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--medium-gray);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--slate);
+            background: none;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .tab:hover {
+            color: var(--charcoal);
+        }
+
+        .tab.active {
+            color: var(--blue);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--blue);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Prompt Library */
+        .prompt-item {
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .prompt-item-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .prompt-item-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .prompt-item-desc {
+            font-size: 12px;
+            color: var(--slate);
+            margin-bottom: 12px;
+        }
+
+        .prompt-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .prompt-item-actions .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--navy);
+            color: var(--white);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+            max-width: 360px;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--error); }
+        .toast.warning { background: var(--warning); }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Rating Scale Legend */
+        .rating-legend {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 11px;
+            margin-bottom: 16px;
+        }
+
+        .rating-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rating-legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div>
+                <div class="logo-text">Concept Analyzer</div>
+                <div class="logo-subtitle">Future-Readiness Assessment</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="openSettings()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                Settings
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="app-container">
+            <!-- Input Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                        Project Documents
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Drop Zone -->
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-zone-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <div class="drop-zone-title">Upload Project Documents</div>
+                        <div class="drop-zone-text">PAD, Concept Note, PID, Results Framework, ESF docs</div>
+                        <div class="drop-zone-formats">PDF, TXT, DOC, DOCX • Multiple files supported</div>
+                        <input type="file" class="file-input" id="fileInput" accept=".pdf,.txt,.doc,.docx" multiple>
+                    </div>
+
+                    <!-- File List -->
+                    <div class="file-list" id="fileList"></div>
+
+                    <!-- Document Preview Toggle -->
+                    <div class="preview-toggle" id="previewToggle" style="display: none;">
+                        <div class="preview-header" onclick="togglePreview()">
+                            <span class="preview-header-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                Preview extracted text
+                            </span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="previewChevron">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+                        <div class="preview-content" id="previewContent"></div>
+                    </div>
+
+                    <!-- Methodology Card -->
+                    <div class="methodology-card">
+                        <div class="methodology-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                            Assessment Methodology
+                        </div>
+                        <div class="methodology-text" style="font-size: 13px; color: var(--slate); line-height: 1.6;">
+                            This tool employs a comprehensive <strong>10-dimension Future-Readiness Framework</strong> designed to stress-test project concepts against deep uncertainty and structural shifts. Beyond standard technical appraisal, this methodology evaluates:
+                            <br><br>
+                            <ul style="padding-left: 20px; margin-bottom: 12px;">
+                                <li><strong>Anticipatory Capacity:</strong> Does the project consider plausible alternative futures (scenarios) or just business-as-usual?</li>
+                                <li><strong>Structural Resilience:</strong> Is the design robust against climate shocks, technological disruption, and institutional fragility?</li>
+                                <li><strong>Transformational Potential:</strong> Does it shift system-level levers or just treat symptoms?</li>
+                            </ul>
+                            The assessment anchors every finding in the specific country and sector context, identifying critical "blind spots" in foresight and "rigidities" in implementation. It ultimately answers: <em>Is this project robust enough for the reality of 2030 and beyond?</em>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Actions -->
+                    <div class="analysis-actions">
+                        <button class="btn btn-primary" id="analyzeBtn" onclick="runAnalysis()" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            Run Future-Readiness Assessment
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="card results-panel">
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner"></div>
+                    <div class="loading-text" id="loadingText">Analyzing project documents...</div>
+                    <div class="loading-subtext" id="loadingSubtext">This may take 1-2 minutes for comprehensive assessment</div>
+                </div>
+
+                <!-- Placeholder -->
+                <div class="results-placeholder" id="resultsPlaceholder">
+                    <div class="results-placeholder-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                    </div>
+                    <div class="results-placeholder-title">Ready to Analyze</div>
+                    <div class="results-placeholder-text">Upload World Bank project documents (PAD, Concept Note, Results Framework) to assess future-readiness across 10 dimensions with document-anchored findings and context-specific recommendations.</div>
+                </div>
+
+                <!-- Results Content -->
+                <div class="results-content" id="resultsContent">
+                    <div class="results-header">
+                        <div class="results-score">
+                            <div class="score-circle" id="overallScore">--</div>
+                            <div class="score-info">
+                                <div class="score-label">Overall Future-Readiness</div>
+                                <div class="score-value" id="scoreLabel">Awaiting analysis</div>
+                            </div>
+                        </div>
+                        <div class="rating-legend">
+                            <div class="rating-legend-item"><div class="rating-legend-dot" style="background:#00875A"></div>5 Very Strong</div>
+                            <div class="rating-legend-item"><div class="rating-legend-dot" style="background:#36B37E"></div>4 Strong</div>
+                            <div class="rating-legend-item"><div class="rating-legend-dot" style="background:#FF8B00"></div>3 Moderate</div>
+                            <div class="rating-legend-item"><div class="rating-legend-dot" style="background:#FF5630"></div>2 Weak</div>
+                            <div class="rating-legend-item"><div class="rating-legend-dot" style="background:#DE350B"></div>1 Not Ready</div>
+                        </div>
+                    </div>
+
+                    <div class="results-tabs">
+                        <button class="results-tab active" onclick="switchResultsTab('overview')">Overview</button>
+                        <button class="results-tab" onclick="switchResultsTab('dimensions')">Dimensions</button>
+                        <button class="results-tab" onclick="switchResultsTab('synthesis')">Synthesis</button>
+                    </div>
+
+                    <div class="results-body">
+                        <!-- Overview Tab -->
+                        <div class="results-tab-content active" id="tab-overview">
+                            <div class="context-section" id="contextSection">
+                                <div class="context-title">Project in Context</div>
+                                <div class="context-text" id="contextText"></div>
+                            </div>
+
+                            <div class="judgement-section">
+                                <div class="judgement-text" id="judgementText"></div>
+
+                                <div class="strengths-weaknesses">
+                                    <div class="sw-card strengths">
+                                        <div class="sw-card-title">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                            Key Strengths
+                                        </div>
+                                        <div id="strengthsList"></div>
+                                    </div>
+                                    <div class="sw-card weaknesses">
+                                        <div class="sw-card-title">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                            </svg>
+                                            Vulnerabilities & Gaps
+                                        </div>
+                                        <div id="weaknessesList"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dimensions Tab -->
+                        <div class="results-tab-content" id="tab-dimensions">
+                            <div id="dimensionsList"></div>
+                        </div>
+
+                        <!-- Synthesis Tab -->
+                        <div class="results-tab-content" id="tab-synthesis">
+                            <div class="synthesis-section">
+                                <div class="synthesis-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                        <line x1="3" y1="9" x2="21" y2="9"/>
+                                        <line x1="9" y1="21" x2="9" y2="9"/>
+                                    </svg>
+                                    Future-Readiness Profile
+                                </div>
+                                <table class="profile-table" id="profileTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Dimension</th>
+                                            <th>Rating</th>
+                                            <th>Key Finding</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="profileTableBody"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="synthesis-section">
+                                <div class="synthesis-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                        <line x1="16" y1="13" x2="8" y2="13"/>
+                                        <line x1="16" y1="17" x2="8" y2="17"/>
+                                    </svg>
+                                    Context-Critical Adjustments
+                                </div>
+                                <div id="adjustmentsList"></div>
+                            </div>
+
+                            <div class="synthesis-section">
+                                <div class="synthesis-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                    </svg>
+                                    Key Questions for Design & Dialogue
+                                </div>
+                                <div id="questionsList"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="results-footer">
+                        <button class="btn btn-success" onclick="downloadReport()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Download PDF Report
+                        </button>
+                        <button class="btn btn-outline" onclick="downloadJSON()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                            Export JSON
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Settings</div>
+                <button class="modal-close" onclick="closeSettings()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchSettingsTab('api')">API Configuration</button>
+                    <button class="tab" onclick="switchSettingsTab('prompts')">Prompt Library</button>
+                </div>
+
+                <!-- API Configuration Tab -->
+                <div class="tab-content active" id="settings-tab-api">
+                    <div class="form-group">
+                        <label class="form-label">Gemini API Key</label>
+                        <div class="input-group">
+                            <input type="password" class="form-input mono" id="apiKeyInput" placeholder="Enter your Gemini API key">
+                            <button class="btn btn-ghost" onclick="toggleApiKeyVisibility()">
+                                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                            <button class="btn btn-primary" onclick="testApiKey()">Test</button>
+                        </div>
+                        <div class="api-status untested" id="apiStatus">
+                            <span class="api-status-dot"></span>
+                            <span id="apiStatusText">Not tested</span>
+                        </div>
+                        <div class="form-help">
+                            Get your API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Model Selection</label>
+                        <select class="form-select" id="modelSelect">
+                            <option value="gemini-2.5-pro">gemini-2.5-pro (Recommended for full assessment)</option>
+                            <option value="gemini-2.5-flash">gemini-2.5-flash (Faster, for rapid screening)</option>
+                            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                            <option value="custom">Custom model ID</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="customModelGroup" style="display: none;">
+                        <label class="form-label">Custom Model ID</label>
+                        <input type="text" class="form-input mono" id="customModelInput" placeholder="e.g., gemini-pro-vision">
+                    </div>
+                </div>
+
+                <!-- Prompt Library Tab -->
+                <div class="tab-content" id="settings-tab-prompts">
+                    <div class="prompt-item">
+                        <div class="prompt-item-header">
+                            <div class="prompt-item-title">Full Assessment Prompt</div>
+                        </div>
+                        <div class="prompt-item-desc">Comprehensive 10-dimension analysis with document citations and context-specific recommendations</div>
+                        <div class="prompt-item-actions">
+                            <button class="btn btn-ghost" onclick="editPrompt('full')">Edit</button>
+                            <button class="btn btn-ghost" onclick="resetPrompt('full')">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt Editor Modal -->
+    <div class="modal-overlay" id="promptEditorModal">
+        <div class="modal" style="max-width: 900px;">
+            <div class="modal-header">
+                <div class="modal-title" id="promptEditorTitle">Edit Prompt</div>
+                <button class="modal-close" onclick="closePromptEditor()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Prompt Template</label>
+                    <textarea class="form-textarea" id="promptTextarea" rows="20" style="min-height: 400px;"></textarea>
+                    <div class="form-help">
+                        Variable: <code>{{document_content}}</code> - Will be replaced with extracted document text
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closePromptEditor()">Cancel</button>
+                <button class="btn btn-primary" onclick="savePrompt()">Save Prompt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Initialize API Key from environment if available
+        const apiKey = "";
+        
+        // Initialize PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // State
+        let uploadedFiles = [];
+        let extractedTexts = {};
+        let combinedText = '';
+        let analysisResults = null;
+        let currentPromptId = null;
+
+        // Dimension names for reference
+        const dimensionNames = [
+            'Strategic Foresight & Anticipatory Capacity',
+            'Adaptive Management & Flexibility',
+            'Climate & Environmental Resilience',
+            'Technology & Innovation Readiness',
+            'Institutional Capacity & Governance',
+            'Systems Integration & Transformational Potential',
+            'Social Readiness, Participation & Behavioral Dimensions',
+            'Theory of Change & Impact Pathways',
+            'Evidence, Data & Learning',
+            'Financial & Sustainability Readiness'
+        ];
+
+        // Default prompts
+        const defaultPrompts = {
+            full: `You are a senior strategic advisor and technical expert evaluating a World Bank project. Your goal is not just to summarize the project, but to critically stress-test its "future-readiness" and provide high-value, actionable advice to the task team.
+
+Do NOT simply checklist. Dig deeper. Look for blind spots, optimist bias, and missing feedback loops. 
+
+## STEP 1: Deep Context Reconstruction & Reality Check
+
+First, read the documents to build a mental model of the project in its real-world ecosystem.
+1. **The Intervention**: What is the project *actually* doing? (Beyond the PDO, what are the activities?)
+2. **The System**: What are the binding constraints, political economy frictions, and implementation capability realities in this specific country/sector?
+3. **The Future**: What are the relevant trend lines (climate, digital, demographic, debt, fragility)?
+
+## STEP 2: The "Hard Truth" Overall Judgement
+
+Provide:
+1. **Rating (1-5)**: Be rigorous. A "5" requires state-of-the-art foresight and adaptability.
+   - 1 = Not future-ready (Static design, high obsolescence risk)
+   - 2 = Weakly future-ready (Acknowledges risks but lacks mechanisms to handle them)
+   - 3 = Moderately future-ready (Standard good practice, but may struggle with deep uncertainty)
+   - 4 = Strongly future-ready (Robust adaptability, forward-looking design)
+   - 5 = Very strongly future-ready (Transformational, systems-aware, highly adaptive)
+
+2. **Executive Judgement**: A sharp, non-generic paragraph. answering: *Is this project designed for the world of 2030, or 2010?* 3. **Key Strengths**: Highlight where the design is genuinely forward-looking (e.g., "Innovative use of real-time data for course correction," "Infrastructure design explicitly accounts for 2050 climate scenarios").
+
+4. **Critical Vulnerabilities**: Identify specific "failure modes." (e.g., "The digital component assumes connectivity levels that don't exist in rural areas," "Governance relies on a committee that historically fails to meet.")
+
+## STEP 3: Detailed Dimensional Stress-Test
+
+For EACH of the 10 dimensions, provide:
+- **Rating (1-5)**
+- **Diagnostic Narrative (2-3 sentences)**: Critique the specific design elements found in the text.
+- **Actionable Recommendation**: NOT "Consider doing X." BUT "In Component 2, replace the static procurement plan with a framework agreement to allow for rapid technology updates."
+
+### Dimension 1: Strategic Foresight & Anticipatory Capacity
+Does the project rely on a single "business as usual" future? Does it acknowledge specific uncertainties (e.g., election volatility, tech disruption, climate tipping points)? 
+
+### Dimension 2: Adaptive Management & Flexibility
+Is the Results Framework rigid or adaptive? Are there contingency funds (CERC is standard, look for more)? Are there mid-term reviews or continuous feedback loops? 
+
+### Dimension 3: Climate & Environmental Resilience
+Go beyond safeguards. Is the asset design robust to extreme heat/flood? Is the project locked into high-carbon pathways? Does it capture co-benefits explicitly?
+
+### Dimension 4: Technology & Innovation Readiness
+Is the tech appropriate for local maintenance capacity? Is there a risk of vendor lock-in? Is data interoperability addressed? 
+
+### Dimension 5: Institutional Capacity & Governance
+Does the implementation plan rely on "capacity building" magic, or does it work with existing incentives? Is there a plan for continuity across political cycles?
+
+### Dimension 6: Systems Integration & Transformational Potential
+Is this a standalone "island of excellence" or does it shift system levers (policy, tariffs, norms)?
+
+### Dimension 7: Social Readiness, Participation & Behavioral Dimensions
+Does it assume rational actors, or does it address behavioral barriers? Is participation tokenistic or empowering?
+
+### Dimension 8: Theory of Change & Impact Pathways
+Are the assumptions between "Outputs" and "Outcomes" credible? Where is the "leap of faith"?
+
+### Dimension 9: Evidence, Data & Learning
+Is the M&E plan just for reporting, or for learning? Are feedback loops fast enough to inform decisions?
+
+### Dimension 10: Financial & Sustainability Readiness
+Who pays for O&M after the loan closes? Is the fiscal model realistic given the country's debt distress level?
+
+## STEP 4: Strategic Synthesis
+
+Provide:
+1. **Future-Readiness Profile Table**: Dimension | Rating | Key Insight
+2. **Top 3 "Must-Fix" Adjustments**: The highest leverage changes the team can make *right now*.
+3. **The "Uncomfortable Questions"**: 3-5 questions the team should ask themselves to surface hidden risks.
+
+PROJECT DOCUMENTS:
+{{document_content}}
+
+Respond in JSON format:
+{
+    "projectContext": {
+        "projectName": "string",
+        "country": "string",
+        "sector": "string",
+        "instrument": "string",
+        "budget": "string",
+        "implementationPeriod": "string",
+        "currentStage": "string",
+        "contextSummary": "string"
+    },
+    "overallAssessment": {
+        "rating": number (1-5),
+        "ratingLabel": "string",
+        "judgement": "string",
+        "strengths": [
+            { "finding": "string", "documentRef": "string", "contextualLink": "string" }
+        ],
+        "vulnerabilities": [
+            { "finding": "string", "documentRef": "string", "contextualImpact": "string" }
+        ]
+    },
+    "dimensions": [
+        {
+            "name": "Strategic Foresight & Anticipatory Capacity",
+            "rating": number (1-5),
+            "narrative": "string",
+            "recommendations": ["string"]
+        }
+        // ... repeat for all 10 dimensions
+    ],
+    "synthesis": {
+        "profileSummary": [
+            { "dimension": "string", "rating": number, "keyFinding": "string" }
+        ],
+        "criticalAdjustments": [
+            { "title": "string", "documentLocation": "string", "change": "string", "rationale": "string" }
+        ],
+        "dialogueQuestions": ["string"]
+    }
+}`
+        };
+
+        // Current prompts (can be customized)
+        let prompts = JSON.parse(localStorage.getItem('conceptAnalyzerPromptsV2')) || { ...defaultPrompts };
+
+        // API Configuration
+        let apiConfig = JSON.parse(localStorage.getItem('conceptAnalyzerConfigV2')) || {
+            apiKey: apiKey || '',
+            model: 'gemini-2.5-pro',
+            customModel: ''
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupDropZone();
+            loadSettings();
+        });
+
+        // Assessment Mode removed - default is full
+
+        // Drop Zone Setup
+        function setupDropZone() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+
+            dropZone.addEventListener('click', () => fileInput.click());
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        // File Handling
+        async function handleFiles(files) {
+            const validTypes = ['application/pdf', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+            
+            for (const file of files) {
+                if (!validTypes.includes(file.type) && !file.name.endsWith('.txt')) {
+                    showToast(`Skipped ${file.name}: unsupported format`, 'warning');
+                    continue;
+                }
+
+                if (uploadedFiles.find(f => f.name === file.name)) {
+                    showToast(`${file.name} already added`, 'warning');
+                    continue;
+                }
+
+                uploadedFiles.push(file);
+                
+                try {
+                    let text = '';
+                    if (file.type === 'application/pdf') {
+                        text = await extractPdfText(file);
+                    } else {
+                        text = await file.text();
+                    }
+                    extractedTexts[file.name] = text;
+                } catch (error) {
+                    showToast(`Error reading ${file.name}: ${error.message}`, 'error');
+                }
+            }
+
+            updateFileList();
+            updateCombinedText();
+            document.getElementById('analyzeBtn').disabled = uploadedFiles.length === 0;
+        }
+
+        async function extractPdfText(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let text = '';
+            
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const content = await page.getTextContent();
+                text += `\n--- Page ${i} ---\n`;
+                text += content.items.map(item => item.str).join(' ');
+            }
+            
+            return text;
+        }
+
+        function updateFileList() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = uploadedFiles.map((file, idx) => `
+                <div class="file-item">
+                    <div class="file-item-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                    </div>
+                    <div class="file-item-info">
+                        <div class="file-item-name">${file.name}</div>
+                        <div class="file-item-size">${formatFileSize(file.size)}</div>
+                    </div>
+                    <button class="file-item-remove" onclick="removeFile(${idx})">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateCombinedText() {
+            combinedText = Object.entries(extractedTexts).map(([name, text]) => 
+                `\n\n=== DOCUMENT: ${name} ===\n${text}`
+            ).join('');
+
+            const previewToggle = document.getElementById('previewToggle');
+            const previewContent = document.getElementById('previewContent');
+            
+            if (combinedText) {
+                previewToggle.style.display = 'block';
+                previewContent.textContent = combinedText.substring(0, 5000) + (combinedText.length > 5000 ? '\n\n[... truncated for preview ...]' : '');
+            } else {
+                previewToggle.style.display = 'none';
+            }
+        }
+
+        function removeFile(index) {
+            const fileName = uploadedFiles[index].name;
+            uploadedFiles.splice(index, 1);
+            delete extractedTexts[fileName];
+            updateFileList();
+            updateCombinedText();
+            document.getElementById('analyzeBtn').disabled = uploadedFiles.length === 0;
+        }
+
+        function togglePreview() {
+            const content = document.getElementById('previewContent');
+            const chevron = document.getElementById('previewChevron');
+            content.classList.toggle('active');
+            chevron.style.transform = content.classList.contains('active') ? 'rotate(180deg)' : '';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        // Analysis
+        async function runAnalysis() {
+            if (!combinedText) {
+                showToast('Please upload project documents', 'error');
+                return;
+            }
+
+            if (!apiConfig.apiKey) {
+                showToast('Please configure your API key in Settings', 'error');
+                openSettings();
+                return;
+            }
+
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const loadingText = document.getElementById('loadingText');
+            const loadingSubtext = document.getElementById('loadingSubtext');
+            loadingOverlay.classList.add('active');
+
+            const loadingMessages = [
+                { text: 'Reading project documents...', sub: 'Extracting context and project logic' },
+                { text: 'Analyzing country context...', sub: 'Identifying binding constraints and risks' },
+                { text: 'Stress-testing foresight...', sub: 'Evaluating anticipatory capacity' },
+                { text: 'Checking adaptability...', sub: 'Looking for rigidities' },
+                { text: 'Analyzing climate resilience...', sub: 'Reviewing environmental considerations' },
+                { text: 'Reviewing technology...', sub: 'Assessing readiness and maintenance' },
+                { text: 'Evaluating institutions...', sub: 'Analyzing governance and capacity' },
+                { text: 'Checking systems thinking...', sub: 'Assessing transformational potential' },
+                { text: 'Reviewing social factors...', sub: 'Evaluating behavioral dimensions' },
+                { text: 'Critiquing theory of change...', sub: 'Validating impact pathways' },
+                { text: 'Evaluating evidence base...', sub: 'Checking learning systems' },
+                { text: 'Assessing sustainability...', sub: 'Reviewing fiscal and operational plans' },
+                { text: 'Synthesizing insights...', sub: 'Generating actionable recommendations' }
+            ];
+
+            let msgIndex = 0;
+            const loadingInterval = setInterval(() => {
+                msgIndex = (msgIndex + 1) % loadingMessages.length;
+                loadingText.textContent = loadingMessages[msgIndex].text;
+                loadingSubtext.textContent = loadingMessages[msgIndex].sub;
+            }, 3000);
+
+            try {
+                const model = apiConfig.model === 'custom' ? apiConfig.customModel : apiConfig.model;
+                // Always use full prompt
+                const promptTemplate = prompts.full;
+                const prompt = promptTemplate.replace('{{document_content}}', combinedText.substring(0, 100000));
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiConfig.apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            temperature: 0.2,
+                            maxOutputTokens: 16384
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || 'API request failed');
+                }
+
+                const data = await response.json();
+                const responseText = data.candidates[0].content.parts[0].text;
+                
+                // Parse JSON from response
+                const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) {
+                    throw new Error('Could not parse analysis results');
+                }
+
+                analysisResults = JSON.parse(jsonMatch[0]);
+                displayResults(analysisResults);
+                showToast('Assessment complete', 'success');
+
+            } catch (error) {
+                console.error('Analysis error:', error);
+                showToast('Analysis failed: ' + error.message, 'error');
+            } finally {
+                clearInterval(loadingInterval);
+                loadingOverlay.classList.remove('active');
+            }
+        }
+
+        function displayResults(results) {
+            document.getElementById('resultsPlaceholder').style.display = 'none';
+            document.getElementById('resultsContent').classList.add('active');
+
+            // Overall score
+            const rating = results.overallAssessment.rating;
+            const scoreCircle = document.getElementById('overallScore');
+            scoreCircle.textContent = rating;
+            scoreCircle.className = 'score-circle score-' + rating;
+            document.getElementById('scoreLabel').textContent = results.overallAssessment.ratingLabel;
+
+            // Context
+            document.getElementById('contextText').textContent = results.projectContext.contextSummary;
+
+            // Judgement
+            document.getElementById('judgementText').textContent = results.overallAssessment.judgement;
+
+            // Strengths
+            const strengthsList = document.getElementById('strengthsList');
+            strengthsList.innerHTML = results.overallAssessment.strengths.map(s => `
+                <div class="sw-item">
+                    ${s.finding}
+                    <div class="sw-item-ref">📄 ${s.documentRef} • 🌍 ${s.contextualLink}</div>
+                </div>
+            `).join('');
+
+            // Vulnerabilities
+            const weaknessesList = document.getElementById('weaknessesList');
+            weaknessesList.innerHTML = results.overallAssessment.vulnerabilities.map(v => `
+                <div class="sw-item">
+                    ${v.finding}
+                    <div class="sw-item-ref">📄 ${v.documentRef} • ⚠️ ${v.contextualImpact}</div>
+                </div>
+            `).join('');
+
+            // Dimensions
+            const dimensionsList = document.getElementById('dimensionsList');
+            dimensionsList.innerHTML = results.dimensions.map((dim, idx) => `
+                <div class="dimension-card" id="dim-${idx}">
+                    <div class="dimension-header" onclick="toggleDimension(${idx})">
+                        <div class="dimension-title-group">
+                            <div class="dimension-num">${idx + 1}</div>
+                            <div class="dimension-title">${dim.name}</div>
+                        </div>
+                        <div class="dimension-score-badge">
+                            <div class="dimension-score score-${dim.rating}">${dim.rating}/5</div>
+                            <svg class="dimension-expand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="dimension-body">
+                        <div class="dimension-narrative">${dim.narrative}</div>
+                        ${dim.recommendations && dim.recommendations.length ? `
+                            <div class="dimension-recommendations">
+                                <div class="dimension-recommendations-title">Recommended Adjustments</div>
+                                ${dim.recommendations.map(r => `
+                                    <div class="dimension-recommendation-item">${r}</div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            // Profile Table
+            const profileTableBody = document.getElementById('profileTableBody');
+            profileTableBody.innerHTML = results.synthesis.profileSummary.map(p => `
+                <tr>
+                    <td><strong>${p.dimension}</strong></td>
+                    <td><span class="dimension-score score-${p.rating}" style="display:inline-block">${p.rating}/5</span></td>
+                    <td>${p.keyFinding}</td>
+                </tr>
+            `).join('');
+
+            // Adjustments
+            const adjustmentsList = document.getElementById('adjustmentsList');
+            adjustmentsList.innerHTML = results.synthesis.criticalAdjustments.map((a, idx) => `
+                <div class="adjustment-item">
+                    <div class="adjustment-header">
+                        <div class="adjustment-num">${idx + 1}</div>
+                        <div>
+                            <div class="adjustment-title">${a.title}</div>
+                            <div class="adjustment-location">📄 ${a.documentLocation}</div>
+                        </div>
+                    </div>
+                    <div class="adjustment-rationale"><strong>Change:</strong> ${a.change}<br><strong>Why it matters:</strong> ${a.rationale}</div>
+                </div>
+            `).join('');
+
+            // Questions
+            const questionsList = document.getElementById('questionsList');
+            questionsList.innerHTML = results.synthesis.dialogueQuestions.map(q => `
+                <div class="question-item">${q}</div>
+            `).join('');
+        }
+
+        function toggleDimension(idx) {
+            document.getElementById('dim-' + idx).classList.toggle('expanded');
+        }
+
+        function switchResultsTab(tabId) {
+            document.querySelectorAll('.results-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.results-tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // PDF Report Generation
+        async function downloadReport() {
+            if (!analysisResults) {
+                showToast('No analysis results to download', 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 20;
+            const contentWidth = pageWidth - (margin * 2);
+            let yPos = margin;
+
+            // Colors
+            const navy = [5, 28, 44];
+            const blue = [34, 81, 255];
+            const charcoal = [51, 51, 51];
+            const slate = [74, 74, 74];
+
+            function addPage() {
+                doc.addPage();
+                yPos = margin;
+            }
+
+            function checkSpace(needed) {
+                if (yPos + needed > pageHeight - margin) {
+                    addPage();
+                    return true;
+                }
+                return false;
+            }
+
+            function getScoreColor(score) {
+                if (score >= 5) return [0, 135, 90];
+                if (score >= 4) return [54, 179, 126];
+                if (score >= 3) return [255, 139, 0];
+                if (score >= 2) return [255, 86, 48];
+                return [222, 53, 11];
+            }
+
+            // Cover Page
+            doc.setFillColor(...navy);
+            doc.rect(0, 0, pageWidth, 70, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(24);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Future-Readiness Assessment', margin, 35);
+
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'normal');
+            doc.text('World Bank Project Concept Analysis', margin, 50);
+
+            doc.setFontSize(10);
+            doc.text(analysisResults.projectContext.country + ' | ' + analysisResults.projectContext.sector, margin, 62);
+
+            yPos = 90;
+
+            // Project Info
+            doc.setTextColor(...charcoal);
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text(analysisResults.projectContext.projectName || 'Project Analysis', margin, yPos);
+            yPos += 8;
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...slate);
+            doc.text('Generated: ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), margin, yPos);
+            yPos += 20;
+
+            // Overall Score Box
+            doc.setFillColor(245, 245, 245);
+            doc.roundedRect(margin, yPos, contentWidth, 40, 3, 3, 'F');
+
+            const rating = analysisResults.overallAssessment.rating;
+            const scoreColor = getScoreColor(rating);
+
+            doc.setFillColor(...scoreColor);
+            doc.circle(margin + 25, yPos + 20, 15, 'F');
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(255, 255, 255);
+            doc.text(String(rating), margin + 21, yPos + 27);
+
+            doc.setFontSize(12);
+            doc.setTextColor(...charcoal);
+            doc.text('Overall Future-Readiness', margin + 50, yPos + 15);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...scoreColor);
+            doc.text(analysisResults.overallAssessment.ratingLabel, margin + 50, yPos + 28);
+
+            yPos += 55;
+
+            // Context Summary
+            doc.setDrawColor(...blue);
+            doc.setLineWidth(1);
+            doc.line(margin, yPos, margin, yPos + 6);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...navy);
+            doc.text('Project in Context', margin + 5, yPos + 5);
+            yPos += 15;
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...charcoal);
+            const contextLines = doc.splitTextToSize(analysisResults.projectContext.contextSummary, contentWidth);
+            doc.text(contextLines, margin, yPos);
+            yPos += contextLines.length * 5 + 15;
+
+            // Overall Judgement
+            checkSpace(60);
+            doc.setDrawColor(...blue);
+            doc.setLineWidth(1);
+            doc.line(margin, yPos, margin, yPos + 6);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...navy);
+            doc.text('Overall Assessment', margin + 5, yPos + 5);
+            yPos += 15;
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...charcoal);
+            const judgementLines = doc.splitTextToSize(analysisResults.overallAssessment.judgement, contentWidth);
+            doc.text(judgementLines, margin, yPos);
+            yPos += judgementLines.length * 5 + 15;
+
+            // Dimension Scores
+            addPage();
+            doc.setDrawColor(...blue);
+            doc.setLineWidth(1);
+            doc.line(margin, yPos, margin, yPos + 6);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...navy);
+            doc.text('Dimension-by-Dimension Assessment', margin + 5, yPos + 5);
+            yPos += 20;
+
+            analysisResults.dimensions.forEach((dim, idx) => {
+                checkSpace(50);
+
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...charcoal);
+                doc.text(`${idx + 1}. ${dim.name}`, margin, yPos);
+
+                const dimScoreColor = getScoreColor(dim.rating);
+                doc.setTextColor(...dimScoreColor);
+                doc.text(`${dim.rating}/5`, pageWidth - margin - 15, yPos);
+                yPos += 6;
+
+                // Score bar
+                doc.setFillColor(224, 224, 224);
+                doc.roundedRect(margin, yPos, contentWidth, 3, 1, 1, 'F');
+                doc.setFillColor(...dimScoreColor);
+                doc.roundedRect(margin, yPos, (contentWidth * dim.rating / 5), 3, 1, 1, 'F');
+                yPos += 7;
+
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(...slate);
+                const narrativeLines = doc.splitTextToSize(dim.narrative, contentWidth);
+                doc.text(narrativeLines, margin, yPos);
+                yPos += narrativeLines.length * 4 + 12;
+            });
+
+            // Critical Adjustments
+            addPage();
+            doc.setDrawColor(...blue);
+            doc.setLineWidth(1);
+            doc.line(margin, yPos, margin, yPos + 6);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...navy);
+            doc.text('Context-Critical Adjustments', margin + 5, yPos + 5);
+            yPos += 20;
+
+            analysisResults.synthesis.criticalAdjustments.forEach((adj, idx) => {
+                checkSpace(40);
+
+                doc.setFillColor(...blue);
+                doc.circle(margin + 4, yPos - 2, 4, 'F');
+                doc.setFontSize(8);
+                doc.setTextColor(255, 255, 255);
+                doc.text(String(idx + 1), margin + 2.5, yPos);
+
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...charcoal);
+                doc.text(adj.title, margin + 15, yPos);
+                yPos += 5;
+
+                doc.setFontSize(8);
+                doc.setTextColor(...blue);
+                doc.text(adj.documentLocation, margin + 15, yPos);
+                yPos += 5;
+
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(...slate);
+                const changeLines = doc.splitTextToSize(`Change: ${adj.change}`, contentWidth - 15);
+                doc.text(changeLines, margin + 15, yPos);
+                yPos += changeLines.length * 4 + 3;
+
+                const rationaleLines = doc.splitTextToSize(`Rationale: ${adj.rationale}`, contentWidth - 15);
+                doc.text(rationaleLines, margin + 15, yPos);
+                yPos += rationaleLines.length * 4 + 10;
+            });
+
+            // Key Questions
+            checkSpace(60);
+            doc.setDrawColor(...blue);
+            doc.setLineWidth(1);
+            doc.line(margin, yPos, margin, yPos + 6);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...navy);
+            doc.text('Key Questions for Design & Dialogue', margin + 5, yPos + 5);
+            yPos += 20;
+
+            analysisResults.synthesis.dialogueQuestions.forEach((q, idx) => {
+                checkSpace(25);
+
+                doc.setFillColor(255, 139, 0);
+                doc.circle(margin + 4, yPos - 2, 4, 'F');
+                doc.setFontSize(8);
+                doc.setTextColor(255, 255, 255);
+                doc.text('?', margin + 2, yPos);
+
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(...charcoal);
+                const qLines = doc.splitTextToSize(q, contentWidth - 15);
+                doc.text(qLines, margin + 15, yPos);
+                yPos += qLines.length * 4 + 8;
+            });
+
+            // Footer on each page
+            const pageCount = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(...slate);
+                doc.text('World Bank Concept Analyzer | Future-Readiness Assessment', margin, pageHeight - 10);
+                doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin - 20, pageHeight - 10);
+            }
+
+            // Save
+            const fileName = (analysisResults.projectContext.projectName || 'Project').replace(/[^a-z0-9]/gi, '_') + '_FutureReadiness.pdf';
+            doc.save(fileName);
+            showToast('Report downloaded', 'success');
+        }
+
+        function downloadJSON() {
+            if (!analysisResults) {
+                showToast('No analysis results to export', 'error');
+                return;
+            }
+
+            const blob = new Blob([JSON.stringify(analysisResults, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = (analysisResults.projectContext.projectName || 'Project').replace(/[^a-z0-9]/gi, '_') + '_FutureReadiness.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON exported', 'success');
+        }
+
+        // Settings
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.getElementById('apiKeyInput').value = apiConfig.apiKey;
+            document.getElementById('modelSelect').value = apiConfig.model;
+            document.getElementById('customModelInput').value = apiConfig.customModel;
+            updateCustomModelVisibility();
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function loadSettings() {
+            document.getElementById('modelSelect').addEventListener('change', updateCustomModelVisibility);
+        }
+
+        function updateCustomModelVisibility() {
+            const modelSelect = document.getElementById('modelSelect');
+            const customGroup = document.getElementById('customModelGroup');
+            customGroup.style.display = modelSelect.value === 'custom' ? 'block' : 'none';
+        }
+
+        function saveSettings() {
+            apiConfig.apiKey = document.getElementById('apiKeyInput').value;
+            apiConfig.model = document.getElementById('modelSelect').value;
+            apiConfig.customModel = document.getElementById('customModelInput').value;
+            localStorage.setItem('conceptAnalyzerConfigV2', JSON.stringify(apiConfig));
+            closeSettings();
+            showToast('Settings saved', 'success');
+        }
+
+        async function testApiKey() {
+            const apiKey = document.getElementById('apiKeyInput').value;
+            const model = document.getElementById('modelSelect').value === 'custom' 
+                ? document.getElementById('customModelInput').value 
+                : document.getElementById('modelSelect').value;
+
+            if (!apiKey) {
+                showToast('Please enter an API key', 'error');
+                return;
+            }
+
+            updateApiStatus('testing', 'Testing connection...');
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "Respond with 'Connection successful'" }] }]
+                    })
+                });
+
+                if (response.ok) {
+                    updateApiStatus('valid', 'API key verified');
+                    showToast('API key is valid', 'success');
+                } else {
+                    const error = await response.json();
+                    updateApiStatus('invalid', error.error?.message || 'Invalid');
+                    showToast('Invalid API key', 'error');
+                }
+            } catch (error) {
+                updateApiStatus('invalid', 'Connection failed');
+                showToast('Connection failed', 'error');
+            }
+        }
+
+        function updateApiStatus(status, message) {
+            const statusEl = document.getElementById('apiStatus');
+            const statusText = document.getElementById('apiStatusText');
+            statusEl.className = 'api-status ' + status;
+            statusText.textContent = message;
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('apiKeyInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        // Settings Tabs
+        function switchSettingsTab(tabId) {
+            document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('settings-tab-' + tabId).classList.add('active');
+        }
+
+        // Prompt Editor
+        function editPrompt(promptId) {
+            currentPromptId = promptId;
+            const promptNames = {
+                full: 'Full Assessment Prompt'
+            };
+            
+            document.getElementById('promptEditorTitle').textContent = 'Edit: ' + promptNames[promptId];
+            document.getElementById('promptTextarea').value = prompts[promptId];
+            document.getElementById('promptEditorModal').classList.add('active');
+        }
+
+        function closePromptEditor() {
+            document.getElementById('promptEditorModal').classList.remove('active');
+            currentPromptId = null;
+        }
+
+        function savePrompt() {
+            if (currentPromptId) {
+                prompts[currentPromptId] = document.getElementById('promptTextarea').value;
+                localStorage.setItem('conceptAnalyzerPromptsV2', JSON.stringify(prompts));
+                showToast('Prompt saved', 'success');
+                closePromptEditor();
+            }
+        }
+
+        function resetPrompt(promptId) {
+            prompts[promptId] = defaultPrompts[promptId];
+            localStorage.setItem('conceptAnalyzerPromptsV2', JSON.stringify(prompts));
+            showToast('Prompt reset to default', 'success');
+        }
+
+        // Toast Notifications
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
